@@ -4,6 +4,7 @@
 
 # Compilados Java
 out/
+target/
 *.class
 
 # Sistema operacional

@@ -1,95 +1,81 @@
-
 package main;
 
-import domain.*;
+import domain.ListagemUsuarios;
+import domain.Usuario;
 import service.AcessoService;
 import service.UsuarioService;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
+
         UsuarioService usuarioService = new UsuarioService();
         AcessoService acessoService = new AcessoService();
 
-        // cadastrando usuarios
+        // cadastro
         usuarioService.cadastrarFuncionario("Carlos", "75365421689", 1001);
         usuarioService.cadastrarGerente("Ana", "56842179851", 2001);
         usuarioService.cadastrarAdministrador("Roberto", "58955794201", 3001);
 
+        // buscando usuarios
+        Usuario carlos  = usuarioService.procurarUsuario(1001);
+        Usuario ana     = usuarioService.procurarUsuario(2001);
+        Usuario roberto = usuarioService.procurarUsuario(3001);
+
+        // listagem
         System.out.println("=== usuarios cadastrados ===");
-        for (Usuario u : usuarioService.listarUsuarios().values()) {
+        for (Usuario u : usuarioService.listarUsuarios()) {
             System.out.println(u);
         }
 
-        // buscando usuarios
-        Usuario carlos = usuarioService.procurarUsuario(1001);
-        Usuario ana = usuarioService.procurarUsuario(2001);
-        Usuario roberto = usuarioService.procurarUsuario(3001);
-
-        // acessando o sistema
-        System.out.println("\n=== acessando o sistema ===");
+        // login
         acessoService.acessarSistema(carlos, LocalDate.now(), LocalTime.now());
         acessoService.acessarSistema(ana, LocalDate.now(), LocalTime.now());
         acessoService.acessarSistema(roberto, LocalDate.now(), LocalTime.now());
-        System.out.println("carlos, ana e roberto logados.");
+        System.out.println("\nCarlos, Ana e Roberto logados.");
 
-        // testando permissoes
+        // permissoes
         System.out.println("\n=== testando permissoes ===");
 
-        // funcionario tenta exibir usuarios logados
         try {
             acessoService.exibirUsuariosLogados(carlos);
         } catch (Exception e) {
-            System.out.println("carlos tentou exibir usuarios logados: " + e.getMessage());
+            System.out.println("Carlos tentou exibir usuarios logados: " + e.getMessage());
         }
 
-        // gerente exibe usuarios logados
+        List<ListagemUsuarios> logados = acessoService.exibirUsuariosLogados(ana);
+        System.out.println("Ana exibiu usuarios logados:");
+        for (ListagemUsuarios u : logados) {
+            System.out.println("  - " + u.getNome() + " | matricula: " + u.getMatricula() + " | entrada: " + u.getEntrada());
+        }
+
         try {
-            System.out.println("ana exibiu usuarios logados: " + acessoService.exibirUsuariosLogados(ana));
+            usuarioService.removerUsuario(1001, 2001);
         } catch (Exception e) {
-            System.out.println("ana tentou exibir usuarios logados: " + e.getMessage());
+            System.out.println("Carlos tentou remover Ana: " + e.getMessage());
         }
 
-        // funcionario tenta remover usuario
         try {
-            usuarioService.removerUsuario(carlos, 2001);
+            usuarioService.removerUsuario(2001, 1001);
         } catch (Exception e) {
-            System.out.println("carlos tentou remover ana: " + e.getMessage());
+            System.out.println("Ana tentou remover Carlos: " + e.getMessage());
         }
 
-        // gerente tenta remover usuario
-        try {
-            usuarioService.removerUsuario(ana, 1001);
-        } catch (Exception e) {
-            System.out.println("ana tentou remover carlos: " + e.getMessage());
+        usuarioService.removerUsuario(3001, 1001);
+        System.out.println("Roberto removeu Carlos.");
+
+        // historico de acessos
+        System.out.println("\n=== historico de acessos ===");
+        for (ListagemUsuarios a : acessoService.exibirAcessos(roberto)) {
+            System.out.println("  - " + a.getNome() + " | " + a.getData() + " | entrada: " + a.getEntrada() + " | saida: " + a.getSaida());
         }
 
-        // administrador remove usuario
-        try {
-            usuarioService.removerUsuario(roberto, 1001);
-            System.out.println("roberto removeu carlos com sucesso.");
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-
-        // exibindo acessos
-        System.out.println("\n=== exibindo acessos ===");
-        try {
-            for (Acesso a : acessoService.exibirAcessos(roberto)) {
-                System.out.println(a);
-            }
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-
-        // desconectando
-        System.out.println("\n=== desconectando ===");
-        acessoService.desconectarSistema(ana, LocalTime.now());
-        System.out.println("ana desconectada.");
-
-        acessoService.desconectarSistema(roberto, LocalTime.now());
-        System.out.println("roberto desconectado.");
+        // logout
+        acessoService.desconectarSistema(ana);
+        acessoService.desconectarSistema(roberto);
+        System.out.println("\nAna e Roberto desconectados.");
     }
 }

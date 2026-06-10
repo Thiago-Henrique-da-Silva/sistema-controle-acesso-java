@@ -1,12 +1,8 @@
 package domain;
 
-import exception.UsuarioJaLogadoException;
-import exception.UsuarioNaoEstaLogadoException;
-
 import java.util.Objects;
 
 public abstract class Usuario {
-    private static Long contadorId = 0L;
     private Long id;
     private String nome;
     private String cpf;
@@ -14,7 +10,7 @@ public abstract class Usuario {
     private int matricula;
     private boolean login = false;
 
-    public Usuario(String nome, String cpf, Cargo cargo, int matricula) {
+    public Usuario(Long id, String nome, String cpf, Cargo cargo, int matricula) {
         if (nome == null || cpf == null || cargo == null) {
             throw new IllegalArgumentException("argumentos invalidos.");
         }
@@ -23,17 +19,16 @@ public abstract class Usuario {
             throw new IllegalArgumentException("matricula não pode ser negativo.");
         }
 
+        this.id = id;
         this.nome = nome;
         this.cpf = cpf;
         this.cargo = cargo;
         this.matricula = matricula;
-        this.id = contadorId++;
     }
 
-    public abstract boolean permissaoLerelatorio();
+    public abstract boolean permissaoLeRelatorio();
     public abstract boolean permissaoExibirUsuariosLogados();
     public abstract boolean permissaoExibirAcessos();
-    public abstract boolean permissaoEditarUsuario();
     public abstract boolean permissaoRemoverUsuario();
 
     @Override
@@ -58,11 +53,6 @@ public abstract class Usuario {
                 ", matricula=" + matricula +
                 '}';
     }
-
-    public static Long getContadorId() {
-        return contadorId;
-    }
-
 
     public Long getId() {
         return id;
@@ -102,5 +92,13 @@ public abstract class Usuario {
 
     public void setMatricula(int matricula) {
         this.matricula = matricula;
+    }
+
+    public boolean isLogin() {
+        return login;
+    }
+
+    public void setLogin(boolean login) {
+        this.login = login;
     }
 }

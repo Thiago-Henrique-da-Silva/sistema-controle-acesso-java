@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public class Acesso {
-    private static Long contadorId = 0L;
     private Long id;
     private Usuario usuario;
     private LocalDate data;
@@ -15,7 +14,6 @@ public class Acesso {
         this.usuario = usuario;
         this.data = data;
         this.entrada = entrada;
-        this.id = ++contadorId;
     }
 
     @Override
@@ -27,10 +25,6 @@ public class Acesso {
                 ", entrada=" + entrada +
                 ", saida=" + saida +
                 '}';
-    }
-
-    public static Long getContadorId() {
-        return contadorId;
     }
 
     public Long getId() {

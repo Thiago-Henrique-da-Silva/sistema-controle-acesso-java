@@ -1,9 +1,11 @@
 package service;
 
 import domain.Acesso;
-import domain.Cargo;
+import domain.ListagemUsuarios;
 import domain.Usuario;
 import exception.*;
+import repository.AcessoDAO;
+import repository.UsuarioDAO;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -13,73 +15,80 @@ import java.util.List;
 import java.util.Set;
 
 public class AcessoService {
-    private List<Acesso> acessos = new ArrayList<>();
-    private Set<Usuario> usuariosLogados = new HashSet<>();
 
     public void acessarSistema(Usuario usuario, LocalDate data, LocalTime entrada){
-        Acesso acesso = new Acesso(usuario,data,entrada);
+        if(!UsuarioDAO.usuarioExiste(usuario.getMatricula())) {
+            throw new UsuarioNaoCadastradoException("usuario não encontrado.");
+        }
 
-        if(usuariosLogados.contains(usuario)) {
+        if (UsuarioDAO.buscarLogin(usuario)) {
             throw new UsuarioJaLogadoException("este usuario ja esta logado.");
         }
 
-        acessos.add(acesso);
-        usuariosLogados.add(usuario);
+        usuario.setLogin(true);
+        UsuarioDAO.atualizarLogin(usuario);
+        AcessoDAO.acessarSistema(usuario, data, entrada);
     }
 
-    public void desconectarSistema(Usuario usuario, LocalTime saida){
-        if (!usuariosLogados.contains(usuario)) {
+    public void desconectarSistema(Usuario usuario){
+        if (!UsuarioDAO.usuarioExiste(usuario.getMatricula())) {
+            throw new UsuarioNaoCadastradoException("usuario não encontrado.");
+        }
+
+        if (!UsuarioDAO.buscarLogin(usuario)) {
             throw new UsuarioNaoEstaLogadoException("este usuario não esta logado.");
         }
 
-        for (Acesso acesso : acessos) {
-            if (acesso.getUsuario().equals(usuario)) {
-                acesso.setSaida(saida);
-            }
-        }
-
-        usuariosLogados.remove(usuario);
+        usuario.setLogin(false);
+        UsuarioDAO.atualizarLogin(usuario);
+        AcessoDAO.desconectarSistema(usuario);
     }
 
     public boolean lerRelatorio(Usuario usuario) {
-        if (!usuariosLogados.contains(usuario)) {
-            throw new UsuarioNaoEstaLogadoException("faça login para acessar esta função.");
+        if (!UsuarioDAO.usuarioExiste(usuario.getMatricula())) {
+            throw new UsuarioNaoCadastradoException("usuario não encontrado.");
         }
 
-        if(!usuario.permissaoLerelatorio()) {
-            throw new AcessoNaoPermitido("usuario sem permissão para acessar");
+        if (!usuario.permissaoLeRelatorio()) {
+            throw new AcessoNaoPermitido("usuario sem permissão.");
         }
 
         return true;
     }
 
-    public Set<Usuario> exibirUsuariosLogados(Usuario usuario) {
-        if (!usuariosLogados.contains(usuario)) {
-            throw new UsuarioNaoEstaLogadoException("faça login para acessar esta função.");
+    public List<ListagemUsuarios> exibirUsuariosLogados(Usuario usuario) {
+        List<ListagemUsuarios> usuariosLogados = AcessoDAO.usuariosLogados();
+
+        if (!UsuarioDAO.usuarioExiste(usuario.getMatricula())) {
+            throw new UsuarioNaoCadastradoException("usuario não encontrado.");
+        }
+
+        if(usuariosLogados.isEmpty()) {
+            throw new ListaUsuariosVaziaException("lista de usuarios vazia.");
         }
 
         if(!usuario.permissaoExibirUsuariosLogados()) {
-            throw new AcessoNaoPermitido("usuario sem permissão para acessar");
+            throw new AcessoNaoPermitido("usuario sem permissão.");
         }
 
         return usuariosLogados;
     }
 
-    public List<Acesso> exibirAcessos(Usuario usuario) {
-        if (!usuariosLogados.contains(usuario)) {
-            throw new UsuarioNaoEstaLogadoException("faça login para acessar esta função.");
+    public List<ListagemUsuarios> exibirAcessos(Usuario usuario) {
+        List<ListagemUsuarios> usuariosLogados = AcessoDAO.listaAcessos();
+
+        if (!UsuarioDAO.usuarioExiste(usuario.getMatricula())) {
+            throw new UsuarioNaoCadastradoException("usuario não encontrado.");
+        }
+
+        if(usuariosLogados.isEmpty()) {
+            throw new ListaUsuariosVaziaException("lista de usuarios vazia.");
         }
 
         if (!usuario.permissaoExibirAcessos()) {
-            throw new AcessoNaoPermitido("usuario sem permissão para acessar");
+            throw new AcessoNaoPermitido("usuario sem permissão.");
         }
 
-        if (acessos.isEmpty()) {
-            throw new ListaAcessosVaziaException("registro de acessos vazia.");
-        }
-
-
-
-        return acessos;
+        return usuariosLogados;
     }
 }

@@ -2,12 +2,16 @@ package domain;
 
 public class Administrador extends Usuario {
 
+    public Administrador(Long id, String nome, String cpf, int matricula) {
+        super(id, nome, cpf, Cargo.ADMINISTRADOR, matricula);
+    }
+
     public Administrador(String nome, String cpf, int matricula) {
-        super(nome, cpf, Cargo.ADMINISTRADOR, matricula);
+        super(null, nome, cpf, Cargo.ADMINISTRADOR, matricula);
     }
 
     @Override
-    public boolean permissaoLerelatorio() {
+    public boolean permissaoLeRelatorio() {
         return true;
     }
 
@@ -18,11 +22,6 @@ public class Administrador extends Usuario {
 
     @Override
     public boolean permissaoExibirAcessos() {
-        return true;
-    }
-
-    @Override
-    public boolean permissaoEditarUsuario() {
         return true;
     }
 

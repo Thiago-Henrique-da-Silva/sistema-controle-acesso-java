@@ -1,10 +1,14 @@
 # Sistema de Controle de Acesso
 
-Sistema de controle de acesso desenvolvido em Java como projeto de estudo, aplicando conceitos fundamentais de orientação a objetos.
+Sistema de controle de acesso desenvolvido em Java como projeto de estudo,
+aplicando conceitos fundamentais de orientação a objetos com persistência
+em banco de dados MySQL via JDBC.
 
 ## Tecnologias utilizadas
 
 - Java 17+
+- MySQL 8+
+- JDBC
 - IntelliJ IDEA
 
 ## Conceitos aplicados
@@ -12,9 +16,11 @@ Sistema de controle de acesso desenvolvido em Java como projeto de estudo, aplic
 - Herança e polimorfismo
 - Classes abstratas
 - Exceções customizadas
-- Collections (Map, List, Set)
+- Collections (List)
 - Enum
 - LocalDate e LocalTime
+- JDBC com PreparedStatement
+- DAO (Data Acess Object)
 
 ## Funcionalidades
 
@@ -25,3 +31,9 @@ Sistema de controle de acesso desenvolvido em Java como projeto de estudo, aplic
 - Listagem de usuários cadastrados e acessos ao sistema
 - Busca e remoção de usuários
 - Validações com exceções customizadas para cada situação de erro
+- Persistencia de dados em Banco MySQL
+
+## Como rodar
+
+- Execute os scripts da pasta `sql/` no seu MySQL na ordem: Usuarios, Acessos
+

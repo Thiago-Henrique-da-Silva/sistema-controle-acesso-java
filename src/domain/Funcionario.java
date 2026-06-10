@@ -2,12 +2,16 @@ package domain;
 
 public class Funcionario extends Usuario {
 
+    public Funcionario(Long id, String nome, String cpf, int matricula) {
+        super(id, nome, cpf, Cargo.FUNCIONARIO, matricula);
+    }
+
     public Funcionario(String nome, String cpf, int matricula) {
-        super(nome, cpf, Cargo.FUNCIONARIO, matricula);
+        super(null, nome, cpf, Cargo.FUNCIONARIO, matricula);
     }
 
     @Override
-    public boolean permissaoLerelatorio() {
+    public boolean permissaoLeRelatorio() {
         return true;
     }
 
@@ -18,11 +22,6 @@ public class Funcionario extends Usuario {
 
     @Override
     public boolean permissaoExibirAcessos() {
-        return false;
-    }
-
-    @Override
-    public boolean permissaoEditarUsuario() {
         return false;
     }
 
